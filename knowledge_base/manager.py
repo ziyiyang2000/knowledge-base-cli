@@ -26,10 +26,20 @@ class NoteManager:
         self.storage.save(self.notes)
         return note
 
-    def list_notes(self, tag: Optional[str] = None) -> List[Note]:
-        if not tag:
-            return self.notes
-        return [n for n in self.notes if tag in n.tags]
+    def get_note(self, note_id: int) -> Optional[Note]:
+        for note in self.notes:
+            if note.id == note_id:
+                return note
+        return None
+
+    def list_notes(self, tag: Optional[str] = None,
+                   category: Optional[str] = None) -> List[Note]:
+        notes = self.notes
+        if tag:
+            notes = [n for n in notes if tag in n.tags]
+        if category:
+            notes = [n for n in notes if n.category == category]
+        return notes
 
     def delete_note(self, note_id: int) -> bool:
         before = len(self.notes)

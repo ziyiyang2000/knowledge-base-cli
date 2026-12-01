@@ -1,15 +1,23 @@
 """Simple search functionality."""
 
 from typing import List
+
 from .models import Note
 
 
+def _compact(text: str) -> str:
+    """Lowercased text with spaces and punctuation removed."""
+    return "".join(ch for ch in text.lower() if ch.isalnum())
+
+
 def search_notes(notes: List[Note], query: str) -> List[Note]:
-    query = query.lower()
+    raw = query.lower()
+    compact = _compact(query)
     results = []
     for note in notes:
-        if query in note.title.lower() or query in note.content.lower():
+        fields = [note.title, note.content, *note.tags]
+        if any(raw in field.lower() for field in fields):
             results.append(note)
-        elif any(query in tag.lower() for tag in note.tags):
+        elif compact and any(compact in _compact(field) for field in fields):
             results.append(note)
     return results
